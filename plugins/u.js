@@ -197,15 +197,21 @@
         }
       }
       addBookmarksRow();
-      if (window.appready) {
+      if (window.appready || (Lampa.Activity && Lampa.Activity.active && Lampa.Activity.active())) {
         seedLiveActionOnce();
-      } else if (Lampa.Listener) {
-        Lampa.Listener.follow('app', function (e) {
-          if (e.type === 'ready') {
-            addBookmarksRow();
-            seedLiveActionOnce();
-          }
-        });
+      } else {
+        if (Lampa.Listener) {
+          Lampa.Listener.follow('app', function (e) {
+            if (e.type === 'ready') {
+              addBookmarksRow();
+              seedLiveActionOnce();
+            }
+          });
+        }
+        setTimeout(function () {
+          addBookmarksRow();
+          seedLiveActionOnce();
+        }, 2500);
       }
     }
   } catch (e) {}
