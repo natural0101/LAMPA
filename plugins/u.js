@@ -18,6 +18,22 @@
       window.lampa_settings.lgbt = false;
     }
 
+    function safeFav(type) {
+      try {
+        var r = Lampa.Favorite.get({ type: type });
+        if (Array.isArray(r)) return r;
+      } catch (e) {}
+      try {
+        var full = Lampa.Favorite.full && Lampa.Favorite.full();
+        if (full && Array.isArray(full.card) && Array.isArray(full[type])) {
+          return full[type].map(function (id) {
+            return full.card.find(function (c) { return c && c.id === id; });
+          }).filter(Boolean);
+        }
+      } catch (e) {}
+      return [];
+    }
+
     function addBookmarksRow() {
       if (window.__my_bookmarks_row) return;
       if (!window.Lampa || !Lampa.ContentRows || !Lampa.Favorite) return;
@@ -28,8 +44,8 @@
         index: 0,
         screen: ['main'],
         call: function () {
-          var book = Lampa.Favorite.get({ type: 'book' }) || [];
-          var wath = Lampa.Favorite.get({ type: 'wath' }) || [];
+          var book = safeFav('book');
+          var wath = safeFav('wath');
           var seen = {};
           var list = [];
           book.concat(wath).forEach(function (c) {
@@ -93,7 +109,7 @@
       ];
 
       var existing = {};
-      (Lampa.Favorite.get({ type: 'book' }) || []).forEach(function (c) {
+      safeFav('book').forEach(function (c) {
         if (c && c.id) existing[String(c.id)] = true;
       });
       var todo = items.filter(function (it) { return !existing[String(it.id)]; });
