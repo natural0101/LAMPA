@@ -1044,7 +1044,9 @@ class MainActivity : BaseActivity(),
                             jackett_key_two: '',
                             jackett_interview: 'all',
                             parse_timeout: '30',
-                            parse_in_search: true
+                            parse_in_search: true,
+                            proxy_tmdb: true,
+                            lgbt_content_block: false
                         };
 
                         Object.keys(requiredValues).forEach(function(name) {
@@ -1058,6 +1060,35 @@ class MainActivity : BaseActivity(),
                                 Lampa.Storage.set(name, parserDefaults[name]);
                             }
                         });
+
+                        if (!window._matrixBookmarksRowAdded && Lampa.ContentRows && Lampa.Favorite) {
+                            window._matrixBookmarksRowAdded = true;
+                            Lampa.ContentRows.add({
+                                name: 'my_bookmarks_home',
+                                title: 'Закладки',
+                                index: 0,
+                                screen: ['main'],
+                                call: function() {
+                                    const book = Lampa.Favorite.get({ type: 'book' }) || [];
+                                    const wath = Lampa.Favorite.get({ type: 'wath' }) || [];
+                                    const seen = {};
+                                    const list = [];
+                                    book.concat(wath).forEach(function(c) {
+                                        if (c && c.id && !seen[c.id]) {
+                                            seen[c.id] = true;
+                                            list.push(c);
+                                        }
+                                    });
+                                    if (!list.length) return;
+                                    return function(call) {
+                                        call({
+                                            results: list.slice(0, 50),
+                                            title: 'Закладки'
+                                        });
+                                    };
+                                }
+                            });
+                        }
 
                         window._embeddedTorrServerStorageApplied = true;
                         console.info('Embedded TorrServer: Lampa storage configured');
