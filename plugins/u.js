@@ -150,19 +150,18 @@
         }
         var cur = todo[idx++];
         try {
-          if (Lampa.Api && Lampa.Api.sources && Lampa.Api.sources.tmdb && Lampa.Api.sources.tmdb.get) {
+          if (Lampa.Api && Lampa.Api.sources && Lampa.Api.sources.cub && Lampa.Api.sources.cub.full) {
+            Lampa.Api.sources.cub.full({ id: cur.id, method: cur.type, card: { id: cur.id } }, function (data) {
+              onCard(cur, data);
+            }, function () {
+              console.log('[seed31] cub.full err ' + cur.id);
+              setTimeout(next, 180);
+            });
+          } else if (Lampa.Api && Lampa.Api.sources && Lampa.Api.sources.tmdb && Lampa.Api.sources.tmdb.get) {
             Lampa.Api.sources.tmdb.get(cur.type + '/' + cur.id, {}, function (data) {
               onCard(cur, data);
             }, function () {
               console.log('[seed31] tmdb.get err ' + cur.id);
-              setTimeout(next, 180);
-            });
-          } else if (net && Lampa.TMDB && Lampa.TMDB.api) {
-            var url = Lampa.TMDB.api(cur.type + '/' + cur.id + '?api_key=' + Lampa.TMDB.key() + '&language=ru');
-            net.silent(url, function (data) {
-              onCard(cur, data);
-            }, function () {
-              console.log('[seed31] reguest err ' + cur.id);
               setTimeout(next, 180);
             });
           } else {
